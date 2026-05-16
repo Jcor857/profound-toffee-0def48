@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MatchIQ — AI-Powered Job Marketplace</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-primary:#ffffff;--bg-secondary:#f5f5f5;--bg-tertiary:#efefef;
+  --text-primary:#111111;--text-secondary:#666666;--text-tertiary:#999999;
+  --border-light:rgba(0,0,0,0.1);--border-mid:rgba(0,0,0,0.18);--border-strong:rgba(0,0,0,0.3);
+  --blue-light:#E6F1FB;--blue-mid:#185FA5;--blue-dark:#042C53;
+  --green-light:#E1F5EE;--green-mid:#0F6E56;--green-dark:#085041;
+  --amber-light:#FAEEDA;--amber-mid:#854F0B;--amber-dark:#633806;
+  --coral-light:#FAECE7;--coral-mid:#993C1D;
+  --teal-light:#E1F5EE;--teal-mid:#1D9E75;
+  --radius-sm:6px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;
+  --font:'system-ui',-apple-system,sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg-primary:#1a1a1a;--bg-secondary:#242424;--bg-tertiary:#2e2e2e;
+    --text-primary:#f0f0f0;--text-secondary:#aaaaaa;--text-tertiary:#666666;
+    --border-light:rgba(255,255,255,0.08);--border-mid:rgba(255,255,255,0.14);--border-strong:rgba(255,255,255,0.25);
+    --blue-light:#0d2340;--blue-dark:#b5d4f4;
+    --green-light:#0d2b22;--green-dark:#9FE1CB;
+    --amber-light:#2d1f05;--amber-dark:#FAC775;
+    --coral-light:#2d1008;
+  }
+}
+body{font-family:var(--font);background:var(--bg-tertiary);min-height:100vh;display:flex;justify-content:center;padding:0}
+.shell{width:100%;max-width:480px;background:var(--bg-primary);min-height:100vh;display:flex;flex-direction:column;position:relative}
+/* TOP NAV */
+.top-nav{position:sticky;top:0;z-index:50;background:var(--bg-primary);border-bottom:0.5px solid var(--border-light);padding:0 16px;display:flex;align-items:center;justify-content:space-between;height:52px}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo-mark{width:28px;height:28px;background:var(--text-primary);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.logo-mark i{color:var(--bg-primary);font-size:15px}
+.logo-text{font-size:16px;font-weight:600;color:var(--text-primary);letter-spacing:-0.3px}
+.logo-text span{font-weight:400;color:var(--text-secondary)}
+/* MAIN NAV TABS */
+.main-nav{display:flex;gap:2px;padding:4px;background:var(--bg-secondary);border-radius:var(--radius-md);overflow-x:auto}
+.main-nav::-webkit-scrollbar{display:none}
+.mnav-btn{white-space:nowrap;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--text-secondary);transition:all 0.15s}
+.mnav-btn.active{background:var(--bg-primary);color:var(--text-primary);box-shadow:0 1px 3px rgba(0,0,0,0.1)}
+/* PAGES */
+.page{display:none;flex:1;overflow-y:auto}
+.page.active{display:block}
+.page-inner{padding:16px}
+/* SECTION LABEL */
+.slabel{font-size:11px;font-weight:500;color:var(--text-tertiary);letter-spacing:0.06em;text-transform:uppercase;margin-bottom:10px}
+/* CARDS */
+.card{background:var(--bg-primary);border:0.5px solid var(--border-light);border-radius:var(--radius-lg);padding:16px;margin-bottom:10px}
+.card:hover{border-color:var(--border-mid)}
+.card.selected{border-color:var(--blue-mid);border-width:1.5px}
+.card.success{border-color:var(--teal-mid);border-width:1.5px}
+/* BUTTONS */
+.btn{padding:10px 18px;border-radius:var(--radius-md);font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all 0.15s;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn-primary{background:var(--text-primary);color:var(--bg-primary)}
+.btn-primary:hover{opacity:0.88}
+.btn-secondary{background:none;color:var(--text-primary);border:0.5px solid var(--border-mid)}
+.btn-secondary:hover{background:var(--bg-secondary)}
+.btn-sm{padding:7px 14px;font-size:13px}
+.btn-xs{padding:5px 10px;font-size:12px}
+.btn-full{width:100%}
+.btn-row{display:flex;gap:8px}
+.btn-row .btn{flex:1}
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge-green{background:var(--green-light);color:var(--green-dark)}
+.badge-blue{background:var(--blue-light);color:var(--blue-dark)}
+.badge-amber{background:var(--amber-light);color:var(--amber-dark)}
+.badge-gray{background:var(--bg-secondary);color:var(--text-secondary)}
+/* PROGRESS BAR */
+.prog-bar{display:flex;gap:4px;margin-bottom:20px}
+.prog-step{flex:1;height:3px;border-radius:2px;background:var(--border-light)}
+.prog-step.done{background:var(--text-primary)}
+.prog-step.current{background:var(--blue-mid)}
+/* AI INSIGHT */
+.ai-box{background:var(--blue-light);border-left:2px solid var(--blue-mid);border-radius:0 var(--radius-md) var(--radius-md) 0;padding:10px 12px;font-size:13px;color:var(--blue-dark);line-height:1.55;margin-bottom:12px}
+/* TRUST SCORE */
+.trust-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500}
+.trust-high{background:var(--green-light);color:var(--green-dark)}
+.trust-mid{background:var(--amber-light);color:var(--amber-dark)}
+/* VTAGS */
+.vtag-row{display:flex;gap:4px;flex-wrap:wrap}
+.vtag{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:20px;font-size:11px}
+.vtag-done{background:var(--green-light);color:var(--green-dark)}
+.vtag-pend{background:var(--amber-light);color:var(--amber-dark)}
+.vtag-none{background:var(--bg-secondary);color:var(--text-secondary)}
+/* AVATAR */
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:500;flex-shrink:0}
+.av-blue{background:var(--blue-light);color:var(--blue-mid)}
+.av-green{background:var(--green-light);color:var(--green-mid)}
+.av-amber{background:var(--amber-light);color:var(--amber-mid)}
+.av-coral{background:var(--coral-light);color:var(--coral-mid)}
+/* INPUT */
+input,select,textarea{width:100%;padding:10px 12px;border:0.5px solid var(--border-mid);border-radius:var(--radius-md);font-size:14px;background:var(--bg-primary);color:var(--text-primary);font-family:var(--font)}
+input:focus,select:focus{outline:none;border-color:var(--blue-mid)}
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:10px;margin:16px 0}
+.divider-line{flex:1;height:0.5px;background:var(--border-light)}
+.divider-text{font-size:12px;color:var(--text-tertiary)}
+/* HERO */
+.hero{text-align:center;padding:32px 16px 24px}
+.hero h1{font-size:26px;font-weight:600;color:var(--text-primary);line-height:1.2;margin-bottom:10px;letter-spacing:-0.5px}
+.hero p{font-size:14px;color:var(--text-secondary);line-height:1.65;margin-bottom:24px}
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:20px}
+.stat-card{background:var(--bg-secondary);border-radius:var(--radius-md);padding:14px;text-align:center}
+.stat-num{font-size:20px;font-weight:600;color:var(--text-primary);margin-bottom:2px}
+.stat-lbl{font-size:11px;color:var(--text-secondary)}
+/* JOB CARDS */
+.job-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.job-co{display:flex;align-items:center;gap:10px}
+.co-logo{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.job-title{font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:1px}
+.job-company{font-size:12px;color:var(--text-secondary)}
+.match-badge{display:flex;align-items:center;gap:3px;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:500;white-space:nowrap}
+.match-high{background:var(--green-light);color:var(--green-dark)}
+.match-mid{background:var(--amber-light);color:var(--amber-dark)}
+.job-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.job-tag{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--text-secondary)}
+.pill-row{display:flex;gap:5px;flex-wrap:wrap}
+.pill{padding:3px 9px;background:var(--bg-secondary);border-radius:20px;font-size:11px;color:var(--text-secondary)}
+.pill-match{background:var(--blue-light);color:var(--blue-dark)}
+/* VERIFICATION */
+.verify-card{background:var(--bg-primary);border:0.5px solid var(--border-light);border-radius:var(--radius-lg);padding:14px;margin-bottom:8px;cursor:pointer;transition:all 0.15s}
+.verify-card.done{border-color:var(--teal-mid)}
+.verify-card.inprog{border-color:var(--blue-mid)}
+.verify-card.locked{opacity:0.5;cursor:not-allowed}
+.vc-header{display:flex;align-items:center;gap:10px}
+.vc-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.vc-icon i{font-size:18px}
+.vc-info{flex:1}
+.vc-title{font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:1px}
+.vc-desc{font-size:12px;color:var(--text-secondary)}
+.vc-status{font-size:12px;font-weight:500;white-space:nowrap;display:flex;align-items:center;gap:3px}
+.vc-done{color:var(--green-mid)}
+.vc-go{color:var(--blue-mid)}
+.vc-lock{color:var(--text-tertiary)}
+/* SCORE RING */
+.score-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:24px}
+.score-ring{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative}
+.score-inner{width:74px;height:74px;border-radius:50%;background:var(--bg-primary);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.score-num{font-size:22px;font-weight:600;color:var(--text-primary)}
+.score-lbl{font-size:10px;color:var(--text-secondary)}
+/* PROVIDER */
+.provider-row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:8px;cursor:pointer;transition:all 0.15s}
+.provider-row:hover{background:var(--blue-light)}
+.prov-logo{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.prov-name{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:1px}
+.prov-sub{font-size:11px;color:var(--text-secondary)}
+/* SKILL */
+.skill-row{display:flex;align-items:center;justify-content:space-between;padding:9px 11px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:6px}
+.skill-name{font-size:13px;color:var(--text-primary)}
+.skill-sub{font-size:11px;color:var(--text-secondary);margin-top:1px}
+.skill-btn{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500;cursor:pointer;border:none}
+.skill-done{background:var(--green-light);color:var(--green-dark)}
+.skill-start{background:var(--blue-light);color:var(--blue-mid)}
+/* REF */
+.ref-item{padding:12px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:8px}
+.ref-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ref-quote{font-size:12px;color:var(--text-secondary);line-height:1.6;font-style:italic}
+/* EMPLOYER */
+.dash-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px}
+.dash-title{font-size:18px;font-weight:600;color:var(--text-primary);letter-spacing:-0.3px}
+.dash-sub{font-size:12px;color:var(--text-secondary);margin-top:2px}
+.tab-bar{display:flex;gap:2px;background:var(--bg-secondary);border-radius:var(--radius-md);padding:3px;margin-bottom:16px}
+.tab-btn{flex:1;padding:7px 6px;text-align:center;font-size:12px;border-radius:6px;cursor:pointer;color:var(--text-secondary);border:none;background:none;transition:all 0.15s;font-weight:500}
+.tab-btn.active{background:var(--bg-primary);color:var(--text-primary)}
+/* CANDIDATE CARD */
+.cand-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.cand-name{font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:1px}
+.cand-title{font-size:12px;color:var(--text-secondary)}
+.match-ring{margin-left:auto;text-align:center}
+.match-pct{font-size:19px;font-weight:600;color:var(--text-primary)}
+.match-lbl{font-size:10px;color:var(--text-secondary)}
+/* COMPARE */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.cc{padding:14px;border:0.5px solid var(--border-light);border-radius:var(--radius-lg)}
+.cc.winner{border-color:var(--teal-mid);border-width:1.5px}
+.cc-stat{display:flex;justify-content:space-between;font-size:12px;color:var(--text-secondary);margin-bottom:4px;padding-bottom:4px;border-bottom:0.5px solid var(--border-light)}
+.cc-stat:last-of-type{border-bottom:none;margin-bottom:8px}
+.cc-val{font-weight:500;color:var(--text-primary)}
+/* TRUST BARS */
+.trust-block{display:flex;align-items:center;gap:14px;padding:14px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:14px}
+.trust-big{font-size:34px;font-weight:600;color:var(--text-primary)}
+.trust-bars{flex:1}
+.tbar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.tbar-label{font-size:11px;color:var(--text-secondary);width:90px;flex-shrink:0}
+.tbar-track{flex:1;height:5px;background:var(--border-light);border-radius:3px;overflow:hidden}
+.tbar-fill{height:100%;border-radius:3px;background:var(--teal-mid)}
+.tbar-val{font-size:11px;color:var(--text-secondary);width:24px;text-align:right}
+/* SCHEDULE */
+.time-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.time-slot{padding:9px 4px;border:0.5px solid var(--border-mid);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.15s}
+.time-slot:hover,.time-slot.selected{border-color:var(--blue-mid);background:var(--blue-light)}
+.time-slot.selected{border-width:1.5px}
+.ts-day{font-size:10px;color:var(--text-secondary);margin-bottom:2px}
+.ts-time{font-size:12px;font-weight:500;color:var(--text-primary)}
+.format-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.format-opt{padding:10px 6px;border:0.5px solid var(--border-mid);border-radius:var(--radius-md);text-align:center;cursor:pointer;transition:all 0.15s}
+.format-opt:hover,.format-opt.selected{border-color:var(--blue-mid);background:var(--blue-light)}
+.format-opt.selected{border-width:1.5px}
+.format-icon{font-size:20px;color:var(--text-secondary);margin-bottom:4px}
+.format-label{font-size:11px;color:var(--text-primary)}
+/* SUCCESS */
+.success-wrap{text-align:center;padding:40px 16px}
+.success-icon{font-size:52px;color:var(--green-mid);margin-bottom:16px}
+/* EMP HISTORY */
+.emp-block{padding:12px 0;border-bottom:0.5px solid var(--border-light)}
+.emp-block:last-child{border-bottom:none}
+.emp-role{font-size:14px;font-weight:500;color:var(--text-primary)}
+.emp-company{font-size:12px;color:var(--text-secondary);margin-bottom:3px}
+.emp-dates{font-size:11px;color:var(--text-tertiary)}
+/* SECTION BLOCK */
+.section-block{padding:14px 0;border-bottom:0.5px solid var(--border-light)}
+.section-block:last-child{border-bottom:none;padding-bottom:0}
+.section-block-title{font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+/* SKILL GRID */
+.skill-2col{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.skill-item{display:flex;align-items:center;justify-content:space-between;padding:7px 9px;background:var(--bg-secondary);border-radius:var(--radius-md)}
+.skill-item-name{font-size:12px;color:var(--text-primary)}
+.skill-item-v{display:flex;align-items:center;gap:3px;font-size:11px;color:var(--green-mid)}
+/* MODAL OVERLAY */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.45);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--bg-primary);border-radius:var(--radius-xl);padding:22px;width:300px;position:relative}
+.modal-title{font-size:15px;font-weight:500;color:var(--text-primary);margin-bottom:5px}
+.modal-sub{font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:16px}
+.modal-close{position:absolute;top:14px;right:14px;background:none;border:none;cursor:pointer;color:var(--text-secondary);font-size:18px}
+/* PROFILE HEADER */
+.profile-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.profile-name{font-size:17px;font-weight:600;color:var(--text-primary);margin-bottom:2px;letter-spacing:-0.3px}
+.profile-sub{font-size:13px;color:var(--text-secondary);margin-bottom:6px}
+.profile-meta{display:flex;gap:10px;flex-wrap:wrap}
+.pmeta-item{display:flex;align-items:center;gap:3px;font-size:12px;color:var(--text-secondary)}
+/* ASSESSMENT */
+.q-option{padding:10px 12px;border:0.5px solid var(--border-mid);border-radius:var(--radius-md);font-size:13px;cursor:pointer;margin-bottom:6px;color:var(--text-primary);transition:all 0.15s}
+.q-option:hover{border-color:var(--blue-mid);background:var(--blue-light)}
+.q-option.selected{border-color:var(--blue-mid);background:var(--blue-light);border-width:1.5px}
+/* PROGRESS MODAL */
+.prog-track{height:4px;background:var(--border-light);border-radius:2px;overflow:hidden;margin-top:14px}
+.prog-fill{height:100%;background:var(--blue-mid);border-radius:2px;transition:width 0.08s linear}
+/* BACK ROW */
+.back-row{display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:16px;color:var(--text-secondary);font-size:13px}
+.back-row i{font-size:16px}
+/* NEXT STEP LIST */
+.next-steps{padding:14px;background:var(--bg-secondary);border-radius:var(--radius-lg);margin-bottom:16px}
+.next-step{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.next-step:last-child{margin-bottom:0}
+.ns-num{width:20px;height:20px;border-radius:50%;background:var(--blue-light);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--blue-mid);flex-shrink:0;margin-top:1px}
+.ns-text{font-size:13px;color:var(--text-primary);line-height:1.5}
+/* BOTTOM CTA */
+.bottom-cta{position:sticky;bottom:0;background:var(--bg-primary);border-top:0.5px solid var(--border-light);padding:12px 16px;display:flex;gap:8px}
+.bottom-cta .btn{flex:1}
+/* ROLE CARD */
+.role-card{background:var(--bg-primary);border:0.5px solid var(--border-light);border-radius:var(--radius-lg);padding:14px;margin-bottom:8px}
+.role-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:10px}
+.role-title{font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:2px}
+.role-meta{font-size:12px;color:var(--text-secondary)}
+.cand-avatars{display:flex}
+.cav{width:26px;height:26px;border-radius:50%;border:2px solid var(--bg-primary);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;margin-left:-7px}
+.cav:first-child{margin-left:0}
+.view-link{font-size:12px;color:var(--blue-mid);cursor:pointer;display:flex;align-items:center;gap:3px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- TOP NAV -->
+  <div class="top-nav">
+    <a class="logo" href="#">
+      <div class="logo-mark"><i class="ti ti-bolt"></i></div>
+      <div class="logo-text">Match<span>IQ</span></div>
+    </a>
+    <div style="display:flex;gap:4px" id="main-nav">
+      <button class="mnav-btn active" onclick="showPage('p-home',this)">Home</button>
+      <button class="mnav-btn" onclick="showPage('p-verify',this)">Verify</button>
+      <button class="mnav-btn" onclick="showPage('p-employer',this)">Employer</button>
+      <button class="mnav-btn" onclick="showPage('p-candidate',this)">Candidate</button>
+    </div>
+  </div>
+
+  <!-- PAGE: HOME -->
+  <div id="p-home" class="page active">
+    <div class="hero">
+      <div class="badge badge-blue" style="margin-bottom:14px"><i class="ti ti-sparkles"></i> AI-powered — not just a job board</div>
+      <h1>Hire smarter.<br>Get hired faster.</h1>
+      <p>MatchIQ uses AI to match <strong>verified</strong> candidates with the right roles. No 500 unqualified applications. No ghosting. Flat $199/month.</p>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn btn-primary" onclick="showPage('p-employer',document.querySelectorAll('.mnav-btn')[2])"><i class="ti ti-building"></i> Post a role</button>
+        <button class="btn btn-secondary" onclick="showPage('p-verify',document.querySelectorAll('.mnav-btn')[1])"><i class="ti ti-user"></i> Get verified</button>
+      </div>
+    </div>
+
+    <div class="page-inner" style="padding-top:0">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num">94%</div><div class="stat-lbl">Match accuracy</div></div>
+        <div class="stat-card"><div class="stat-num">4.2 days</div><div class="stat-lbl">Avg time to hire</div></div>
+        <div class="stat-card"><div class="stat-num">$199/mo</div><div class="stat-lbl">Flat employer rate</div></div>
+      </div>
+
+      <div class="slabel">Indeed vs MatchIQ</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px">
+        <div style="padding:12px;background:var(--bg-secondary);border-radius:var(--radius-md)">
+          <div style="font-size:11px;color:var(--text-tertiary);margin-bottom:5px;font-weight:500">INDEED</div>
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.6">Pay per click. 500 applicants. You sort them. Ghost most. Pay again.</div>
+        </div>
+        <div style="padding:12px;background:var(--blue-light);border-radius:var(--radius-md)">
+          <div style="font-size:11px;color:var(--blue-mid);margin-bottom:5px;font-weight:500">MATCHIQ</div>
+          <div style="font-size:12px;color:var(--blue-dark);line-height:1.6">Flat subscription. AI sends 5 verified matches. You interview. You hire.</div>
+        </div>
+      </div>
+
+      <div class="slabel">Featured roles</div>
+      <div class="card" style="cursor:pointer">
+        <div class="job-header">
+          <div class="job-co">
+            <div class="co-logo av-blue">SC</div>
+            <div><div class="job-title">Office Manager</div><div class="job-company">Sun Coast Dental · Tampa, FL</div></div>
+          </div>
+          <div class="match-badge match-high"><i class="ti ti-check" style="font-size:11px"></i> 96%</div>
+        </div>
+        <div class="job-meta">
+          <div class="job-tag"><i class="ti ti-currency-dollar" style="font-size:13px"></i> $52–62k</div>
+          <div class="job-tag"><i class="ti ti-clock" style="font-size:13px"></i> Full-time</div>
+          <div class="job-tag"><i class="ti ti-map-pin" style="font-size:13px"></i> On-site</div>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-match">Practice management</span>
+          <span class="pill pill-match">Billing</span>
+          <span class="pill">Scheduling</span>
+        </div>
+      </div>
+      <div class="card" style="cursor:pointer">
+        <div class="job-header">
+          <div class="job-co">
+            <div class="co-logo av-green">BT</div>
+            <div><div class="job-title">Marketing Coordinator</div><div class="job-company">BayTech Solutions · Tampa, FL</div></div>
+          </div>
+          <div class="match-badge match-mid"><i class="ti ti-star" style="font-size:11px"></i> 81%</div>
+        </div>
+        <div class="job-meta">
+          <div class="job-tag"><i class="ti ti-currency-dollar" style="font-size:13px"></i> $45–55k</div>
+          <div class="job-tag"><i class="ti ti-clock" style="font-size:13px"></i> Full-time</div>
+          <div class="job-tag"><i class="ti ti-home" style="font-size:13px"></i> Hybrid</div>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-match">Social media</span>
+          <span class="pill">Content writing</span>
+          <span class="pill pill-match">Analytics</span>
+        </div>
+      </div>
+      <div style="padding:12px;background:var(--bg-secondary);border-radius:var(--radius-md);font-size:12px;color:var(--text-secondary);line-height:1.6;margin-top:4px">
+        <i class="ti ti-shield-lock" style="font-size:13px;margin-right:4px"></i> Your data is encrypted and never sold. Employers only see your verified profile — never your contact info.
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: CANDIDATE VERIFICATION -->
+  <div id="p-verify" class="page">
+    <!-- SCREEN: OVERVIEW -->
+    <div id="v-overview" class="page-inner">
+      <div class="score-wrap">
+        <div class="score-ring" style="background:conic-gradient(var(--teal-mid) 0% 34%,var(--border-light) 34% 100%)">
+          <div class="score-inner"><div class="score-num">34</div><div class="score-lbl">trust score</div></div>
+        </div>
+        <div style="margin-top:10px;font-size:14px;font-weight:500;color:var(--text-primary)">Your verification score</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:3px">Complete all steps to reach 100</div>
+      </div>
+
+      <div class="verify-card done" onclick="toggleVDetail('vd-identity')">
+        <div class="vc-header">
+          <div class="vc-icon" style="background:var(--green-light)"><i class="ti ti-id" style="color:var(--green-mid)"></i></div>
+          <div class="vc-info"><div class="vc-title">Identity verification</div><div class="vc-desc">Government ID · 2 minutes</div></div>
+          <div class="vc-status vc-done"><i class="ti ti-circle-check"></i> Verified</div>
+        </div>
+        <div id="vd-identity" style="display:none;margin-top:12px;padding-top:12px;border-top:0.5px solid var(--border-light)">
+          <div style="font-size:12px;color:var(--text-secondary);line-height:1.8">
+            <div><strong style="color:var(--text-primary)">Name:</strong> James Martinez ✓</div>
+            <div><strong style="color:var(--text-primary)">ID:</strong> FL Driver's License ✓</div>
+            <div><strong style="color:var(--text-primary)">Verified by:</strong> Stripe Identity ✓</div>
+            <div style="color:var(--text-tertiary);font-size:11px;margin-top:6px">May 14, 2026 · +25 trust points</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="verify-card inprog" onclick="showVScreen('v-employment')">
+        <div class="vc-header">
+          <div class="vc-icon" style="background:var(--blue-light)"><i class="ti ti-briefcase" style="color:var(--blue-mid)"></i></div>
+          <div class="vc-info"><div class="vc-title">Employment history</div><div class="vc-desc">Verify past employers · 3 minutes</div></div>
+          <div class="vc-status vc-go"><i class="ti ti-arrow-right"></i> Start</div>
+        </div>
+      </div>
+
+      <div class="verify-card" onclick="showVScreen('v-skills')">
+        <div class="vc-header">
+          <div class="vc-icon" style="background:var(--amber-light)"><i class="ti ti-star" style="color:var(--amber-mid)"></i></div>
+          <div class="vc-info"><div class="vc-title">Skills assessment</div><div class="vc-desc">Tests + badge imports</div></div>
+          <div class="vc-status vc-go"><i class="ti ti-arrow-right"></i> Start</div>
+        </div>
+      </div>
+
+      <div class="verify-card" onclick="showVScreen('v-references')">
+        <div class="vc-header">
+          <div class="vc-icon" style="background:var(--coral-light)"><i class="ti ti-users" style="color:var(--coral-mid)"></i></div>
+          <div class="vc-info"><div class="vc-title">Reference check</div><div class="vc-desc">Automated · references respond online</div></div>
+          <div class="vc-status vc-go"><i class="ti ti-arrow-right"></i> Start</div>
+        </div>
+      </div>
+
+      <div class="verify-card locked">
+        <div class="vc-header">
+          <div class="vc-icon" style="background:var(--bg-secondary)"><i class="ti ti-lock" style="color:var(--text-tertiary)"></i></div>
+          <div class="vc-info"><div class="vc-title">Background check</div><div class="vc-desc">Optional · unlocks senior roles</div></div>
+          <div class="vc-status vc-lock"><i class="ti ti-lock"></i> Locked</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: EMPLOYMENT -->
+    <div id="v-employment" style="display:none" class="page-inner">
+      <div class="back-row" onclick="showVScreen('v-overview')"><i class="ti ti-arrow-left"></i> Back</div>
+      <div class="prog-bar"><div class="prog-step done"></div><div class="prog-step current"></div><div class="prog-step"></div><div class="prog-step"></div><div class="prog-step"></div></div>
+      <div style="font-size:18px;font-weight:600;color:var(--text-primary);margin-bottom:6px;letter-spacing:-0.3px">Employment history</div>
+      <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:18px">We verify your work history automatically. No phone calls. No waiting weeks.</div>
+
+      <div class="slabel">Automatic verification</div>
+      <div class="provider-row" onclick="openModal('m-equifax')">
+        <div class="prov-logo av-blue">EQ</div>
+        <div><div class="prov-name">The Work Number by Equifax</div><div class="prov-sub">Covers 136 million U.S. workers instantly</div></div>
+        <i class="ti ti-chevron-right" style="margin-left:auto;color:var(--text-tertiary)"></i>
+      </div>
+      <div class="provider-row" onclick="openModal('m-truework')">
+        <div class="prov-logo av-green">TW</div>
+        <div><div class="prov-name">Truework</div><div class="prov-sub">Instant for 40M+ employees</div></div>
+        <i class="ti ti-chevron-right" style="margin-left:auto;color:var(--text-tertiary)"></i>
+      </div>
+
+      <div class="divider"><div class="divider-line"></div><div class="divider-text">or add manually</div><div class="divider-line"></div></div>
+
+      <div class="slabel">Your employment history</div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="emp-block">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><div class="emp-role">Operations Manager</div><div class="emp-company">Gulf Coast Logistics</div><div class="emp-dates">2021–Present</div></div>
+            <span class="badge badge-amber">Pending</span>
+          </div>
+        </div>
+        <div class="emp-block" style="padding-top:12px">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><div class="emp-role">Team Lead</div><div class="emp-company">SunState Distribution</div><div class="emp-dates">2018–2021</div></div>
+            <span class="badge badge-amber">Pending</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" onclick="runVerification()"><i class="ti ti-shield-check"></i> Verify my employment history</button>
+      <button class="btn btn-secondary btn-full" style="margin-top:8px" onclick="showVScreen('v-overview')">Do this later</button>
+    </div>
+
+    <!-- SCREEN: SKILLS -->
+    <div id="v-skills" style="display:none" class="page-inner">
+      <div class="back-row" onclick="showVScreen('v-employment')"><i class="ti ti-arrow-left"></i> Back</div>
+      <div class="prog-bar"><div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step current"></div><div class="prog-step"></div><div class="prog-step"></div></div>
+      <div style="font-size:18px;font-weight:600;color:var(--text-primary);margin-bottom:6px;letter-spacing:-0.3px">Skills verification</div>
+      <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:18px">Import verified badges or take short role-specific assessments.</div>
+
+      <div class="slabel">Import credentials</div>
+      <div class="provider-row"><div class="prov-logo av-blue"><i class="ti ti-brand-linkedin"></i></div><div><div class="prov-name">LinkedIn Learning</div><div class="prov-sub">Import course certificates</div></div><i class="ti ti-chevron-right" style="margin-left:auto;color:var(--text-tertiary)"></i></div>
+      <div class="provider-row"><div class="prov-logo av-coral" style="background:var(--coral-light);color:var(--coral-mid)">Cr</div><div><div class="prov-name">Credly</div><div class="prov-sub">Import digital badges</div></div><i class="ti ti-chevron-right" style="margin-left:auto;color:var(--text-tertiary)"></i></div>
+
+      <div class="slabel" style="margin-top:16px">Role assessments</div>
+      <div class="skill-row"><div><div class="skill-name">Team leadership</div><div class="skill-sub">15 questions · 8 min</div></div><button class="skill-btn skill-done"><i class="ti ti-check" style="font-size:11px"></i> Passed</button></div>
+      <div class="skill-row"><div><div class="skill-name">Process improvement</div><div class="skill-sub">15 questions · 8 min</div></div><button class="skill-btn skill-done"><i class="ti ti-check" style="font-size:11px"></i> Passed</button></div>
+      <div class="skill-row"><div><div class="skill-name">Budget management</div><div class="skill-sub">15 questions · 8 min</div></div><button class="skill-btn skill-start" onclick="openModal('m-assessment')">Start</button></div>
+      <div class="skill-row"><div><div class="skill-name">Data analysis basics</div><div class="skill-sub">15 questions · 8 min</div></div><button class="skill-btn skill-start">Start</button></div>
+
+      <div class="slabel" style="margin-top:16px">Verified badges</div>
+      <div class="pill-row">
+        <span class="badge badge-blue"><i class="ti ti-circle-check" style="font-size:11px"></i> Team leadership</span>
+        <span class="badge badge-blue"><i class="ti ti-circle-check" style="font-size:11px"></i> Process improvement</span>
+        <span class="badge badge-blue"><i class="ti ti-circle-check" style="font-size:11px"></i> Google Analytics</span>
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:18px" onclick="showVScreen('v-references')">Continue to references <i class="ti ti-arrow-right"></i></button>
+    </div>
+
+    <!-- SCREEN: REFERENCES -->
+    <div id="v-references" style="display:none" class="page-inner">
+      <div class="back-row" onclick="showVScreen('v-skills')"><i class="ti ti-arrow-left"></i> Back</div>
+      <div class="prog-bar"><div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step current"></div><div class="prog-step"></div></div>
+      <div style="font-size:18px;font-weight:600;color:var(--text-primary);margin-bottom:6px;letter-spacing:-0.3px">Reference check</div>
+      <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;margin-bottom:14px">We send references a structured online form. No phone tag. They complete it in 5 minutes.</div>
+      <div class="ai-box"><i class="ti ti-sparkles"></i> MatchIQ AI scores reference responses for relevance, specificity, and sentiment — so employers get real signal, not generic praise.</div>
+
+      <div class="ref-item">
+        <div class="ref-header">
+          <div class="avatar av-blue" style="width:30px;height:30px;font-size:11px">SK</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text-primary)">Sandra Kim</div><div style="font-size:11px;color:var(--text-secondary)">VP Operations · Gulf Coast Logistics</div></div>
+          <span class="badge badge-green">Completed</span>
+        </div>
+        <div class="pill-row" style="margin-bottom:8px">
+          <span class="badge badge-green">Leadership ✓</span>
+          <span class="badge badge-green">Reliability ✓</span>
+          <span class="badge badge-green">Would rehire ✓</span>
+        </div>
+        <div class="ref-quote">"James consistently delivered results under pressure. I would hire him again without hesitation."</div>
+      </div>
+
+      <div class="ref-item">
+        <div class="ref-header">
+          <div class="avatar av-amber" style="width:30px;height:30px;font-size:11px">MT</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text-primary)">Michael Torres</div><div style="font-size:11px;color:var(--text-secondary)">Director · SunState Distribution</div></div>
+          <span class="badge badge-amber">Awaiting</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-secondary)">Sent May 15 · auto-reminder in 48 hours</div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:var(--bg-secondary);border-radius:var(--radius-md);margin-bottom:16px;cursor:pointer">
+        <i class="ti ti-plus" style="color:var(--text-secondary)"></i>
+        <span style="font-size:13px;color:var(--text-secondary)">Add another reference</span>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="showVScreen('v-complete')"><i class="ti ti-shield-check"></i> View my trust profile</button>
+    </div>
+
+    <!-- SCREEN: COMPLETE -->
+    <div id="v-complete" style="display:none" class="page-inner">
+      <div class="prog-bar"><div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step done"></div><div class="prog-step done"></div></div>
+      <div class="card success" style="text-align:center;padding:20px;margin-bottom:14px">
+        <div style="font-size:11px;color:var(--green-mid);font-weight:500;margin-bottom:8px">VERIFICATION COMPLETE</div>
+        <div style="font-size:46px;font-weight:600;color:var(--text-primary);letter-spacing:-1px;margin-bottom:4px">92</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-bottom:16px">Trust score · top 8% of candidates in Tampa</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left">
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-primary)"><i class="ti ti-circle-check" style="color:var(--green-mid)"></i> Identity verified</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-primary)"><i class="ti ti-circle-check" style="color:var(--green-mid)"></i> Employment confirmed</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-primary)"><i class="ti ti-circle-check" style="color:var(--green-mid)"></i> 4 skills verified</div>
+          <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-primary)"><i class="ti ti-circle-check" style="color:var(--green-mid)"></i> Reference complete</div>
+        </div>
+      </div>
+      <div class="ai-box" style="margin-bottom:14px"><i class="ti ti-sparkles"></i> You have been automatically surfaced to 3 Tampa employers actively hiring for Operations roles. No application needed.</div>
+      <div class="next-steps">
+        <div class="slabel" style="margin-bottom:10px">What happens next</div>
+        <div class="next-step"><div class="ns-num">1</div><div class="ns-text">Employers see your verified profile — not your contact info. They reach out through MatchIQ only.</div></div>
+        <div class="next-step"><div class="ns-num">2</div><div class="ns-text">If an employer wants to interview you, you get a notification. You accept or decline.</div></div>
+        <div class="next-step"><div class="ns-num">3</div><div class="ns-text">MatchIQ is always free for candidates. No hidden fees ever.</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="showPage('p-candidate',document.querySelectorAll('.mnav-btn')[3])">View my matches</button>
+        <button class="btn btn-secondary">Share profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: EMPLOYER -->
+  <div id="p-employer" class="page">
+    <!-- EMPLOYER LIST -->
+    <div id="e-list" class="page-inner">
+      <div class="dash-header">
+        <div><div class="dash-title">Employer dashboard</div><div class="dash-sub">Sun Coast Dental · Pro plan</div></div>
+        <button class="btn btn-primary btn-sm"><i class="ti ti-plus"></i> New role</button>
+      </div>
+      <div class="stats-grid" style="margin-bottom:18px">
+        <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Active roles</div></div>
+        <div class="stat-card"><div class="stat-num">14</div><div class="stat-lbl">AI matches</div></div>
+        <div class="stat-card"><div class="stat-num">2</div><div class="stat-lbl">Interviews</div></div>
+      </div>
+
+      <div class="tab-bar" id="etab-bar">
+        <button class="tab-btn active" onclick="switchETab('et-roles',this)">Roles (3)</button>
+        <button class="tab-btn" onclick="switchETab('et-matches',this)">Matches (5)</button>
+        <button class="tab-btn" onclick="switchETab('et-compare',this)">Compare</button>
+        <button class="tab-btn" onclick="switchETab('et-shortlist',this)">Shortlist</button>
+      </div>
+
+      <div id="et-roles">
+        <div class="role-card">
+          <div class="role-header">
+            <div><div class="role-title">Office Manager</div><div class="role-meta">Posted 3 days ago · $52–62k</div></div>
+            <span class="badge badge-green">Active</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="cand-avatars">
+                <div class="cav av-blue">MR</div><div class="cav av-green">TK</div><div class="cav av-amber">AS</div>
+              </div>
+              <span style="font-size:12px;color:var(--text-secondary)">5 AI-matched</span>
+            </div>
+            <div class="view-link" onclick="switchETab('et-matches',document.querySelectorAll('#etab-bar .tab-btn')[1])">View matches <i class="ti ti-arrow-right" style="font-size:13px"></i></div>
+          </div>
+        </div>
+        <div class="role-card">
+          <div class="role-header">
+            <div><div class="role-title">Dental Receptionist</div><div class="role-meta">Posted 1 week ago · $38–44k</div></div>
+            <span class="badge badge-green">Active</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <div style="display:flex;align-items:center;gap:8px">
+              <div class="cand-avatars"><div class="cav av-coral" style="background:var(--coral-light);color:var(--coral-mid)">JL</div><div class="cav av-blue">PR</div></div>
+              <span style="font-size:12px;color:var(--text-secondary)">3 AI-matched</span>
+            </div>
+            <div class="view-link">View matches <i class="ti ti-arrow-right" style="font-size:13px"></i></div>
+          </div>
+        </div>
+        <div class="role-card">
+          <div class="role-header">
+            <div><div class="role-title">Billing Specialist</div><div class="role-meta">Draft · not yet posted</div></div>
+            <span class="badge badge-gray">Draft</span>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:12px;color:var(--text-secondary)">Post to start receiving matches</span>
+            <div class="view-link">Publish <i class="ti ti-arrow-right" style="font-size:13px"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="et-matches" style="display:none">
+        <div class="slabel">Office Manager · AI-ranked by fit</div>
+        <div class="card" onclick="showEScreen('e-profile')">
+          <div class="cand-header">
+            <div class="avatar av-blue" style="width:42px;height:42px;font-size:14px">MR</div>
+            <div><div class="cand-name">Maria Rodriguez</div><div class="cand-title">Office Manager · 6 yrs</div></div>
+            <div class="match-ring"><div class="match-pct" style="color:var(--green-mid)">96%</div><div class="match-lbl">match</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+            <div class="trust-pill trust-high"><i class="ti ti-shield-check" style="font-size:11px"></i> Trust 92</div>
+            <div class="vtag-row">
+              <span class="vtag vtag-done"><i class="ti ti-circle-check" style="font-size:10px"></i> ID</span>
+              <span class="vtag vtag-done"><i class="ti ti-circle-check" style="font-size:10px"></i> Employment</span>
+              <span class="vtag vtag-done"><i class="ti ti-circle-check" style="font-size:10px"></i> Skills</span>
+              <span class="vtag vtag-done"><i class="ti ti-circle-check" style="font-size:10px"></i> Refs</span>
+            </div>
+          </div>
+          <div class="ai-box"><i class="ti ti-sparkles"></i> Managed 3-dentist practice 4 yrs. Dentrix verified. 8/9 requirements matched. Expects $58k — within range.</div>
+          <div class="btn-row" onclick="event.stopPropagation()">
+            <button class="btn btn-primary btn-sm" onclick="showEScreen('e-schedule')">Schedule</button>
+            <button class="btn btn-secondary btn-sm" onclick="showEScreen('e-profile')">Full profile</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="cand-header">
+            <div class="avatar av-green" style="width:42px;height:42px;font-size:14px">TK</div>
+            <div><div class="cand-name">Tanya Kim</div><div class="cand-title">Practice Admin · 4 yrs</div></div>
+            <div class="match-ring"><div class="match-pct" style="color:var(--green-mid)">88%</div><div class="match-lbl">match</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+            <div class="trust-pill trust-high"><i class="ti ti-shield-check" style="font-size:11px"></i> Trust 85</div>
+            <div class="vtag-row">
+              <span class="vtag vtag-done"><i class="ti ti-circle-check" style="font-size:10px"></i> ID</span>
+              <span class="vtag vtag-done"><i class="ti ti-circle-check" style="font-size:10px"></i> Employment</span>
+              <span class="vtag vtag-done"><i class="ti ti-circle-check" style="font-size:10px"></i> Skills</span>
+              <span class="vtag vtag-pend"><i class="ti ti-clock" style="font-size:10px"></i> Ref pending</span>
+            </div>
+          </div>
+          <div class="ai-box"><i class="ti ti-sparkles"></i> Strong billing background, verified Dentrix. Gap: no direct mgmt title. Salary ask $52k — $6k under Maria.</div>
+          <div class="btn-row">
+            <button class="btn btn-primary btn-sm" onclick="showEScreen('e-schedule')">Schedule</button>
+            <button class="btn btn-secondary btn-sm">Full profile</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="cand-header">
+            <div class="avatar av-amber" style="width:42px;height:42px;font-size:14px">AS</div>
+            <div><div class="cand-name">Andre Santos</div><div class="cand-title">Front Desk Lead · 5 yrs</div></div>
+            <div class="match-ring"><div class="match-pct" style="color:var(--amber-mid)">74%</div><div class="match-lbl">match</div></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">
+            <div class="trust-pill trust-mid"><i class="ti ti-shield" style="font-size:11px"></i> Trust 68</div>
+            <div class="vtag-row">
+              <span class="vtag vtag-done"><i class="ti ti-circle-check" style="font-size:10px"></i> ID</span>
+              <span class="vtag vtag-none">Skills incomplete</span>
+              <span class="vtag vtag-none">No refs</span>
+            </div>
+          </div>
+          <div class="ai-box"><i class="ti ti-sparkles"></i> Strong patient-facing experience. Limited billing. Skills verification incomplete — 2 assessments outstanding.</div>
+          <div class="btn-row">
+            <button class="btn btn-secondary btn-sm">Request more info</button>
+            <button class="btn btn-secondary btn-sm">Full profile</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="et-compare" style="display:none">
+        <div class="slabel">Top 2 candidates — side by side</div>
+        <div class="compare-grid">
+          <div class="cc winner">
+            <div class="avatar av-blue" style="width:34px;height:34px;font-size:12px;margin-bottom:8px">MR</div>
+            <div style="font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:2px">Maria Rodriguez</div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-bottom:10px">Office Manager</div>
+            <div class="cc-stat">Match <span class="cc-val" style="color:var(--green-mid)">96%</span></div>
+            <div class="cc-stat">Trust score <span class="cc-val">92</span></div>
+            <div class="cc-stat">Experience <span class="cc-val">6 yrs</span></div>
+            <div class="cc-stat">Salary ask <span class="cc-val">$58k</span></div>
+            <div class="cc-stat">Dentrix <span class="cc-val" style="color:var(--green-mid)">Verified</span></div>
+            <div class="cc-stat">References <span class="cc-val" style="color:var(--green-mid)">2 done</span></div>
+            <span class="badge badge-green" style="margin-top:4px"><i class="ti ti-star" style="font-size:10px"></i> Top pick</span>
+          </div>
+          <div class="cc">
+            <div class="avatar av-green" style="width:34px;height:34px;font-size:12px;margin-bottom:8px">TK</div>
+            <div style="font-size:13px;font-weight:500;color:var(--text-primary);margin-bottom:2px">Tanya Kim</div>
+            <div style="font-size:11px;color:var(--text-secondary);margin-bottom:10px">Practice Admin</div>
+            <div class="cc-stat">Match <span class="cc-val">88%</span></div>
+            <div class="cc-stat">Trust score <span class="cc-val">85</span></div>
+            <div class="cc-stat">Experience <span class="cc-val">4 yrs</span></div>
+            <div class="cc-stat">Salary ask <span class="cc-val" style="color:var(--green-mid)">$52k</span></div>
+            <div class="cc-stat">Dentrix <span class="cc-val" style="color:var(--green-mid)">Verified</span></div>
+            <div class="cc-stat">References <span class="cc-val" style="color:var(--amber-mid)">1 pending</span></div>
+          </div>
+        </div>
+        <div class="ai-box" style="margin-bottom:14px"><i class="ti ti-sparkles"></i> Maria is the stronger fit for a management role. Tanya is worth considering if budget is tight — $6k/year difference. Both are verified and trustworthy.</div>
+        <div class="btn-row">
+          <button class="btn btn-primary btn-sm" onclick="showEScreen('e-schedule')">Interview Maria</button>
+          <button class="btn btn-secondary btn-sm" onclick="showEScreen('e-schedule')">Interview Tanya</button>
+        </div>
+      </div>
+
+      <div id="et-shortlist" style="display:none">
+        <div class="slabel">Saved candidates</div>
+        <div style="background:var(--bg-secondary);border-radius:var(--radius-lg);padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+          <div class="avatar av-blue" style="width:34px;height:34px;font-size:12px">MR</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text-primary)">Maria Rodriguez</div><div style="font-size:11px;color:var(--text-secondary)">96% match · Trust 92</div></div>
+          <span class="badge badge-green">Scheduled</span>
+        </div>
+        <div style="background:var(--bg-secondary);border-radius:var(--radius-lg);padding:12px;display:flex;align-items:center;gap:10px">
+          <div class="avatar av-green" style="width:34px;height:34px;font-size:12px">TK</div>
+          <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text-primary)">Tanya Kim</div><div style="font-size:11px;color:var(--text-secondary)">88% match · Trust 85</div></div>
+          <span class="badge badge-amber">Watching</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- EMPLOYER: FULL PROFILE -->
+    <div id="e-profile" style="display:none" class="page-inner">
+      <div class="back-row" onclick="showEScreen('e-list')"><i class="ti ti-arrow-left"></i> Back to matches</div>
+      <div class="card">
+        <div class="profile-top">
+          <div class="avatar av-blue" style="width:54px;height:54px;font-size:18px">MR</div>
+          <div>
+            <div class="profile-name">Maria Rodriguez</div>
+            <div class="profile-sub">Office Manager · Tampa, FL</div>
+            <div class="profile-meta">
+              <span class="pmeta-item"><i class="ti ti-briefcase" style="font-size:13px"></i> 6 yrs exp</span>
+              <span class="pmeta-item"><i class="ti ti-currency-dollar" style="font-size:13px"></i> Expects $58k</span>
+              <span class="pmeta-item"><i class="ti ti-clock" style="font-size:13px"></i> Avail in 2 wks</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="trust-block">
+          <div><div class="trust-big">92</div><div style="font-size:10px;color:var(--text-secondary)">trust score</div></div>
+          <div class="trust-bars" style="flex:1">
+            <div class="tbar-row"><div class="tbar-label">Identity</div><div class="tbar-track"><div class="tbar-fill" style="width:100%"></div></div><div class="tbar-val">25</div></div>
+            <div class="tbar-row"><div class="tbar-label">Employment</div><div class="tbar-track"><div class="tbar-fill" style="width:100%"></div></div><div class="tbar-val">30</div></div>
+            <div class="tbar-row"><div class="tbar-label">Skills</div><div class="tbar-track"><div class="tbar-fill" style="width:80%"></div></div><div class="tbar-val">20</div></div>
+            <div class="tbar-row"><div class="tbar-label">References</div><div class="tbar-track"><div class="tbar-fill" style="width:68%"></div></div><div class="tbar-val">17</div></div>
+          </div>
+        </div>
+
+        <div class="ai-box"><i class="ti ti-sparkles"></i> Maria's 4-year dental practice background, verified Dentrix proficiency, and two completed references make her one of the highest-trust candidates in this search. Salary expectation of $58k is within your posted range.</div>
+
+        <div class="section-block">
+          <div class="section-block-title"><i class="ti ti-briefcase" style="color:var(--blue-mid)"></i> Employment <span class="badge badge-green" style="font-size:10px"><i class="ti ti-circle-check" style="font-size:10px"></i> Verified by Equifax</span></div>
+          <div class="emp-block">
+            <div style="display:flex;justify-content:space-between">
+              <div><div class="emp-role">Office Manager</div><div class="emp-company">Bright Smiles Dental · Tampa</div><div class="emp-dates">Jan 2021–Present · 4 yrs 4 mo</div></div>
+              <span class="badge badge-green" style="font-size:10px;height:fit-content">Confirmed</span>
+            </div>
+          </div>
+          <div class="emp-block" style="padding-top:10px">
+            <div style="display:flex;justify-content:space-between">
+              <div><div class="emp-role">Senior Receptionist</div><div class="emp-company">Family Dental · St. Pete</div><div class="emp-dates">Mar 2019–Dec 2020</div></div>
+              <span class="badge badge-green" style="font-size:10px;height:fit-content">Confirmed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-block-title"><i class="ti ti-star" style="color:var(--amber-mid)"></i> Verified skills</div>
+          <div class="skill-2col">
+            <div class="skill-item"><span class="skill-item-name">Dentrix</span><span class="skill-item-v"><i class="ti ti-circle-check" style="font-size:11px"></i> Verified</span></div>
+            <div class="skill-item"><span class="skill-item-name">Insurance billing</span><span class="skill-item-v"><i class="ti ti-circle-check" style="font-size:11px"></i> Verified</span></div>
+            <div class="skill-item"><span class="skill-item-name">Team leadership</span><span class="skill-item-v"><i class="ti ti-circle-check" style="font-size:11px"></i> Verified</span></div>
+            <div class="skill-item"><span class="skill-item-name">AR management</span><span class="skill-item-v"><i class="ti ti-circle-check" style="font-size:11px"></i> Verified</span></div>
+            <div class="skill-item"><span class="skill-item-name">Scheduling</span><span class="skill-item-v"><i class="ti ti-circle-check" style="font-size:11px"></i> Verified</span></div>
+            <div class="skill-item"><span class="skill-item-name">HIPAA</span><span class="skill-item-v"><i class="ti ti-circle-check" style="font-size:11px"></i> Verified</span></div>
+          </div>
+        </div>
+
+        <div class="section-block">
+          <div class="section-block-title"><i class="ti ti-users" style="color:var(--coral-mid)"></i> References <span style="font-size:11px;color:var(--text-secondary);font-weight:400">(AI-scored)</span></div>
+          <div style="margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <div class="avatar av-blue" style="width:28px;height:28px;font-size:10px">DL</div>
+              <div><div style="font-size:13px;font-weight:500;color:var(--text-primary)">Dr. David Lee</div><div style="font-size:11px;color:var(--text-secondary)">Practice Owner · Bright Smiles</div></div>
+            </div>
+            <div class="pill-row" style="margin-bottom:6px">
+              <span class="badge badge-green">Leadership ✓</span><span class="badge badge-green">Reliability ✓</span><span class="badge badge-green">Would rehire ✓</span>
+            </div>
+            <div class="ref-quote">"Maria transformed how our practice runs. She reduced no-shows by 30% and handled insurance disputes with professionalism. An exceptional hire."</div>
+          </div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+              <div class="avatar av-green" style="width:28px;height:28px;font-size:10px">SK</div>
+              <div><div style="font-size:13px;font-weight:500;color:var(--text-primary)">Susan Kim</div><div style="font-size:11px;color:var(--text-secondary)">Practice Manager · Family Dental</div></div>
+            </div>
+            <div class="pill-row" style="margin-bottom:6px">
+              <span class="badge badge-green">Team player ✓</span><span class="badge badge-green">Reliability ✓</span><span class="badge badge-green">Would rehire ✓</span>
+            </div>
+            <div class="ref-quote">"One of the most reliable people I've managed. Left on great terms for a management opportunity."</div>
+          </div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:4px">
+        <button class="btn btn-primary" style="flex:2" onclick="showEScreen('e-schedule')">Schedule interview</button>
+        <button class="btn btn-secondary" onclick="showEScreen('e-list')">Back</button>
+      </div>
+    </div>
+
+    <!-- EMPLOYER: SCHEDULE -->
+    <div id="e-schedule" style="display:none" class="page-inner">
+      <div class="back-row" onclick="showEScreen('e-list')"><i class="ti ti-arrow-left"></i> Back</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:18px">
+        <div class="avatar av-blue" style="width:36px;height:36px;font-size:12px">MR</div>
+        <div><div style="font-size:15px;font-weight:500;color:var(--text-primary)">Interview Maria Rodriguez</div><div style="font-size:12px;color:var(--text-secondary)">96% match · Trust 92 · Office Manager</div></div>
+      </div>
+
+      <div class="slabel">Select a time</div>
+      <div class="time-grid">
+        <div class="time-slot selected" onclick="selectTime(this)"><div class="ts-day">Mon May 19</div><div class="ts-time">10:00 AM</div></div>
+        <div class="time-slot" onclick="selectTime(this)"><div class="ts-day">Mon May 19</div><div class="ts-time">2:00 PM</div></div>
+        <div class="time-slot" onclick="selectTime(this)"><div class="ts-day">Tue May 20</div><div class="ts-time">9:00 AM</div></div>
+        <div class="time-slot" onclick="selectTime(this)"><div class="ts-day">Tue May 20</div><div class="ts-time">11:00 AM</div></div>
+        <div class="time-slot" onclick="selectTime(this)"><div class="ts-day">Wed May 21</div><div class="ts-time">1:00 PM</div></div>
+        <div class="time-slot" onclick="selectTime(this)"><div class="ts-day">Thu May 22</div><div class="ts-time">10:00 AM</div></div>
+      </div>
+
+      <div class="slabel">Interview format</div>
+      <div class="format-grid">
+        <div class="format-opt selected" onclick="selectFormat(this)"><div class="format-icon"><i class="ti ti-video"></i></div><div class="format-label">Video call</div></div>
+        <div class="format-opt" onclick="selectFormat(this)"><div class="format-icon"><i class="ti ti-building"></i></div><div class="format-label">In person</div></div>
+        <div class="format-opt" onclick="selectFormat(this)"><div class="format-icon"><i class="ti ti-phone"></i></div><div class="format-label">Phone</div></div>
+      </div>
+
+      <div class="ai-box" style="margin-bottom:16px"><i class="ti ti-sparkles"></i> MatchIQ will send calendar invites to both parties and generate a custom AI interview guide based on Maria's verified profile and your role requirements.</div>
+      <button class="btn btn-primary btn-full" onclick="showEScreen('e-confirmed')">Confirm interview request</button>
+    </div>
+
+    <!-- EMPLOYER: CONFIRMED -->
+    <div id="e-confirmed" style="display:none">
+      <div class="success-wrap">
+        <div class="success-icon"><i class="ti ti-circle-check"></i></div>
+        <div style="font-size:20px;font-weight:600;color:var(--text-primary);margin-bottom:8px;letter-spacing:-0.3px">Interview requested</div>
+        <div style="font-size:14px;color:var(--text-secondary);line-height:1.6;margin-bottom:20px">Maria will confirm within 24 hours. You'll get a calendar invite the moment she accepts.</div>
+        <div class="next-steps" style="text-align:left;margin-bottom:16px">
+          <div class="next-step"><div class="ns-num">1</div><div class="ns-text">Maria receives your request and proposed times</div></div>
+          <div class="next-step"><div class="ns-num">2</div><div class="ns-text">Calendar invite sent to both parties automatically</div></div>
+          <div class="next-step"><div class="ns-num">3</div><div class="ns-text">You receive an AI interview guide tailored to Maria's profile and your role</div></div>
+          <div class="next-step"><div class="ns-num">4</div><div class="ns-text">After the interview, rate the candidate — MatchIQ improves future matches for your practice</div></div>
+        </div>
+        <div class="btn-row" style="flex-direction:column">
+          <button class="btn btn-primary btn-full" onclick="showEScreen('e-list')">View remaining matches</button>
+          <button class="btn btn-secondary btn-full">View AI interview guide</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: CANDIDATE PROFILE -->
+  <div id="p-candidate" class="page">
+    <div class="page-inner">
+      <div class="card" style="margin-bottom:12px">
+        <div class="profile-top">
+          <div class="avatar av-blue" style="width:52px;height:52px;font-size:17px">JM</div>
+          <div>
+            <div class="profile-name">James Martinez</div>
+            <div class="profile-sub">Operations Manager · Tampa, FL</div>
+            <span class="badge badge-green"><i class="ti ti-shield-check" style="font-size:11px"></i> Verified · Trust 92</span>
+          </div>
+        </div>
+        <div class="slabel">Verified skills</div>
+        <div class="skill-2col">
+          <div class="skill-item"><span class="skill-item-name">Team leadership</span><span class="skill-item-v"><i class="ti ti-circle-check" style="font-size:11px"></i> Adv</span></div>
+          <div class="skill-item"><span class="skill-item-name">Operations mgmt</span><span class="skill-item-v"><i class="ti ti-circle-check" style="font-size:11px"></i> Adv</span></div>
+          <div class="skill-item"><span class="skill-item-name">Budget mgmt</span><span class="skill-item-v"><i class="ti ti-circle-check" style="font-size:11px"></i> Mid</span></div>
+          <div class="skill-item"><span class="skill-item-name">Process improvement</span><span class="skill-item-v"><i class="ti ti-circle-check" style="font-size:11px"></i> Adv</span></div>
+        </div>
+      </div>
+
+      <div class="slabel">Your AI-matched opportunities</div>
+      <div class="ai-box"><i class="ti ti-sparkles"></i> MatchIQ found 4 roles with 80%+ match. You were surfaced automatically — no application needed.</div>
+
+      <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:11px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;border-radius:8px;background:var(--blue-light);display:flex;align-items:center;justify-content:center"><i class="ti ti-building" style="color:var(--blue-mid)"></i></div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text-primary)">Operations Director</div><div style="font-size:11px;color:var(--text-secondary)">Gulf Coast Logistics · $78–95k · Full-time</div></div>
+        <div style="font-size:13px;font-weight:500;color:var(--green-mid)">94%</div>
+      </div>
+      <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:11px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;border-radius:8px;background:var(--green-light);display:flex;align-items:center;justify-content:center"><i class="ti ti-heart" style="color:var(--green-mid)"></i></div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text-primary)">Practice Manager</div><div style="font-size:11px;color:var(--text-secondary)">Tampa Bay Medical Group · $65–80k · Hybrid</div></div>
+        <div style="font-size:13px;font-weight:500;color:var(--green-mid)">89%</div>
+      </div>
+      <div style="background:var(--bg-secondary);border-radius:var(--radius-md);padding:11px 12px;margin-bottom:8px;display:flex;align-items:center;gap:10px">
+        <div style="width:34px;height:34px;border-radius:8px;background:var(--amber-light);display:flex;align-items:center;justify-content:center"><i class="ti ti-truck" style="color:var(--amber-mid)"></i></div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:500;color:var(--text-primary)">Regional Ops Manager</div><div style="font-size:11px;color:var(--text-secondary)">SunState Distribution · $70–85k · On-site</div></div>
+        <div style="font-size:13px;font-weight:500;color:var(--amber-mid)">82%</div>
+      </div>
+
+      <div style="margin-top:16px;padding:14px;background:var(--bg-secondary);border-radius:var(--radius-lg)">
+        <div style="font-size:13px;color:var(--text-primary);line-height:1.6;margin-bottom:10px"><i class="ti ti-sparkles" style="color:var(--blue-mid)"></i> Adding a budget management certification would increase your match rate by ~18% for director-level roles.</div>
+        <button class="btn btn-secondary btn-sm">Explore certifications</button>
+      </div>
+
+      <div style="margin-top:14px;text-align:center">
+        <button class="btn btn-primary" onclick="showPage('p-verify',document.querySelectorAll('.mnav-btn')[1])"><i class="ti ti-shield-check"></i> Complete your verification</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div id="m-equifax" class="modal-overlay">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('m-equifax')"><i class="ti ti-x"></i></button>
+    <div class="modal-title">The Work Number</div>
+    <div class="modal-sub">Equifax instantly verifies employment for 136 million U.S. workers. Enter your last 4 digits of SSN to begin.</div>
+    <input type="text" placeholder="Last 4 digits of SSN" style="margin-bottom:10px">
+    <button class="btn btn-primary btn-full" onclick="closeModal('m-equifax');runVerification()"><i class="ti ti-shield-check"></i> Verify now</button>
+  </div>
+</div>
+
+<div id="m-truework" class="modal-overlay">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('m-truework')"><i class="ti ti-x"></i></button>
+    <div class="modal-title">Truework</div>
+    <div class="modal-sub">Connect your payroll account for instant verification. Works with ADP, Gusto, Workday, and 200+ others.</div>
+    <div class="provider-row" style="margin-bottom:6px"><div class="prov-logo av-blue">AD</div><div><div class="prov-name">ADP</div></div><i class="ti ti-chevron-right" style="margin-left:auto"></i></div>
+    <div class="provider-row" style="margin-bottom:6px"><div class="prov-logo av-green">Gu</div><div><div class="prov-name">Gusto</div></div><i class="ti ti-chevron-right" style="margin-left:auto"></i></div>
+    <div class="provider-row"><div class="prov-logo av-amber">WD</div><div><div class="prov-name">Workday</div></div><i class="ti ti-chevron-right" style="margin-left:auto"></i></div>
+  </div>
+</div>
+
+<div id="m-assessment" class="modal-overlay">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeModal('m-assessment')"><i class="ti ti-x"></i></button>
+    <div style="font-size:11px;color:var(--text-secondary);margin-bottom:3px">Question 1 of 15 · Budget management</div>
+    <div style="height:3px;background:var(--border-light);border-radius:2px;margin-bottom:14px"><div style="height:100%;width:7%;background:var(--blue-mid);border-radius:2px"></div></div>
+    <div style="font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:14px;line-height:1.5">When a project is tracking 15% over budget mid-quarter, what is your first action?</div>
+    <div class="q-option" onclick="selectAnswer(this)">Request an emergency budget increase</div>
+    <div class="q-option" onclick="selectAnswer(this)">Analyze spend by category to find the variance source</div>
+    <div class="q-option" onclick="selectAnswer(this)">Pause all non-essential spend immediately</div>
+    <div class="q-option" onclick="selectAnswer(this)">Escalate to your manager to decide</div>
+    <button class="btn btn-primary btn-full" id="next-q-btn" style="margin-top:12px;opacity:0.4" disabled onclick="closeModal('m-assessment')">Next question</button>
+  </div>
+</div>
+
+<div id="m-processing" class="modal-overlay">
+  <div class="modal-box" style="text-align:center">
+    <div style="font-size:34px;color:var(--blue-mid);margin-bottom:10px"><i class="ti ti-shield-check"></i></div>
+    <div style="font-size:14px;font-weight:500;color:var(--text-primary);margin-bottom:4px">Verifying your history</div>
+    <div style="font-size:12px;color:var(--text-secondary);margin-bottom:16px">Checking records across 136M U.S. workers...</div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<script>
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.mnav-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(id==='p-employer') showEScreen('e-list');
+  if(id==='p-verify') showVScreen('v-overview');
+}
+function showVScreen(id){
+  ['v-overview','v-employment','v-skills','v-references','v-complete'].forEach(s=>{
+    const el=document.getElementById(s);
+    if(el) el.style.display=s===id?'block':'none';
+  });
+}
+function showEScreen(id){
+  ['e-list','e-profile','e-schedule','e-confirmed'].forEach(s=>{
+    const el=document.getElementById(s);
+    if(el) el.style.display=s===id?'block':'none';
+  });
+}
+function toggleVDetail(id){
+  const el=document.getElementById(id);
+  el.style.display=el.style.display==='none'?'block':'none';
+}
+function switchETab(tabId,btn){
+  ['et-roles','et-matches','et-compare','et-shortlist'].forEach(t=>{
+    const el=document.getElementById(t);
+    if(el) el.style.display=t===tabId?'block':'none';
+  });
+  document.querySelectorAll('#etab-bar .tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+function openModal(id){document.getElementById(id).classList.add('open')}
+function closeModal(id){document.getElementById(id).classList.remove('open')}
+function selectTime(el){document.querySelectorAll('.time-slot').forEach(t=>t.classList.remove('selected'));el.classList.add('selected')}
+function selectFormat(el){document.querySelectorAll('.format-opt').forEach(f=>f.classList.remove('selected'));el.classList.add('selected')}
+function selectAnswer(el){
+  document.querySelectorAll('.q-option').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  const btn=document.getElementById('next-q-btn');
+  btn.style.opacity='1';btn.disabled=false;
+}
+function runVerification(){
+  openModal('m-processing');
+  const fill=document.getElementById('prog-fill');
+  let w=0;
+  const iv=setInterval(()=>{
+    w+=2;fill.style.width=w+'%';
+    if(w>=100){clearInterval(iv);setTimeout(()=>{closeModal('m-processing');showVScreen('v-skills');},400);}
+  },40);
+}
+showEScreen('e-list');
+showVScreen('v-overview');
+</script>
+</body>
+</html>
